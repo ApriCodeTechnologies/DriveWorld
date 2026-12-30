@@ -1,0 +1,23 @@
+// Traffic lights at the real signalised junctions. Two-phase, fixed-time plans with offsets between junctions.
+import { Scene, Mesh, MeshBuilder, PBRMaterial, Color3, Vector3, Matrix } from '@babylonjs/core';
+import type { World } from '../world/world';
+const G = 22, Y = 3.6, R = 1.4, HALF = G + Y + R, CYC = HALF * 2;
+export type Light = 0 | 1 | 2; // green, yellow, red
+export class Signals {
+  t = 0; private mast: Mesh; private arm: Mesh; private lens: Mesh[]; private last = new Vector3(1e9, 0, 0); private near: { s: number; g: number; m: Matrix[] }[] = []; stops = new Map<string, { sig: number; g: number; stop: number }>(); solids: { x: number; z: number }[] = [];
+  constructor(private scene: Scene, private world: World) {
+    const st = new PBRMaterial('sigSteel', scene); st.albedoColor = new Color3(0.42, 0.43, 0.43); st.metallic = 0.7; st.roughness = 0.5; const bl = new PBRMaterial('sigBlack', scene); bl.albedoColor = new Color3(0.42, 0.29, 0.03); bl.metallic = 0; bl.roughness = 0.55;
+    const pole = MeshBuilder.CreateCylinder('p', { height: 6.6, diameterBottom: 0.3, diameterTop: 0.22, tessellation: 12 }, scene); pole.position.y = 3.3; const a = MeshBuilder.CreateCylinder('a', { height: 7, diameterBottom: 0.2, diameterTop: 0.1, tessellation: 8 }, scene); a.rotation.z = Math.PI / 2; a.position.set(3.5, 6.2, 0); this.mast = Mesh.MergeMeshes([pole, a], true)!; this.mast.material = st; // arm points to +x
+    const heads: Mesh[] = []; for (const x of [3.4, 6.5]) { const h = MeshBuilder.CreateBox('h', { width: 0.36, height: 1.05, depth: 0.26 }, scene); h.position.set(x, 6.1, 0.14); heads.push(h); for (const k of [0, 1, 2]) { const v = MeshBuilder.CreateCylinder('v', { height: 0.2, diameter: 0.3, tessellation: 12, arc: 0.55 }, scene); v.rotation.x = Math.PI / 2; v.rotation.y = 0; v.position.set(x, 6.43 - k * 0.33, 0.35); heads.push(v); } } this.arm = Mesh.MergeMeshes(heads, true)!; bl.backFaceCulling = false; this.arm.material = bl;
+    this.lens = [[0.05, 1.0, 0.35], [1.0, 0.55, 0.03], [1.0, 0.05, 0.03]].map((c, k) => { const ms = [3.4, 6.5].map((x) => { const d = MeshBuilder.CreateDisc('l', { radius: 0.125, tessellation: 16, sideOrientation: Mesh.DOUBLESIDE }, scene); d.position.set(x, 6.43 - (2 - k) * 0.33, 0.285); return d; }); const m = Mesh.MergeMeshes(ms, true)!; const p = new PBRMaterial('lens' + k, scene); p.albedoColor = new Color3(c[0] * 0.1, c[1] * 0.1, c[2] * 0.1); p.emissiveColor = new Color3(c[0], c[1], c[2]); p.emissiveIntensity = 5.5; p.metallic = 0; p.roughness = 0.4; m.material = p; return m; });
+    for (const m of [this.mast, this.arm, ...this.lens]) { m.isPickable = false; m.alwaysSelectAsActiveMesh = true; m.isVisible = false; }
+    world.map.signals.forEach((s, i) => s.ap.forEach((a) => this.stops.set(a[0] + '_' + a[1] + '_' + a[2], { sig: i, g: a[7], stop: a[6] })));
+  }
+  state(sig: number, g: number): Light { const s = this.world.map.signals[sig]; let t = (this.t + (s.x * 0.05 + s.z * 0.03)) % CYC; if (t < 0) t += CYC; if (g) t = (t + HALF) % CYC; return t < G ? 0 : t < G + Y ? 1 : 2; }
+  /** seconds until this approach next turns green */
+  update(dt: number, cam: Vector3) {
+    this.t += dt; if (Vector3.DistanceSquared(cam, this.last) > 900) { this.last.copyFrom(cam); this.near = []; this.solids = []; const all: number[] = []; this.world.map.signals.forEach((s, i) => { if ((s.x - cam.x) ** 2 + (s.z - cam.z) ** 2 > 330 ** 2) return; for (const g of [0, 1]) { const m: Matrix[] = []; for (const a of s.ap) { if (a[7] !== g) continue; const hx = a[3], hz = a[4], one = a[8], n = this.world.nodes, nx = n[a[1] * 3], nz = n[a[1] * 3 + 1], off = (one ? a[5] / 2 : a[5] / 2) + 1.15, far = a[6] - 1.5; // far side of the junction, right kerb
+            const x = nx + hx * far - hz * off, z = nz + hz * far + hx * off; if (m.some((q) => Math.hypot(q.m[12] - x, q.m[14] - z) < 9)) continue; /* arm reaches left over the lanes: +x(local) → left of travel; face looks back at the driver: +z(local) → -heading */ const lx = hz, lz = -hx; const M = Matrix.FromValues(lx, 0, lz, 0, 0, 1, 0, 0, -hx, 0, -hz, 0, x, 0, z, 1); m.push(M); all.push(...M.m); this.solids.push({ x, z }); } if (m.length) this.near.push({ s: i, g, m }); } }); const b = new Float32Array(all); for (const q of [this.mast, this.arm]) { q.isVisible = all.length > 0; q.thinInstanceSetBuffer('matrix', all.length ? b : null, 16, true); } }
+    const l: number[][] = [[], [], []]; for (const n of this.near) { const s = this.state(n.s, n.g); for (const m of n.m) l[s].push(...m.m); } this.lens.forEach((m, k) => { m.isVisible = l[k].length > 0; if (l[k].length) m.thinInstanceSetBuffer('matrix', new Float32Array(l[k]), 16, false); });
+  }
+}

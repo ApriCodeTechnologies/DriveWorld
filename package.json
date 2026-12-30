@@ -1,0 +1,39 @@
+{
+  "name": "driveworld",
+  "version": "0.1.0",
+  "description": "A browser driving simulator set in a real, 1:1 Miami",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "validate": "tsx tests/validate.ts && tsx tests/reverse.ts",
+    "map:fetch": "node tools/fetch-osm.mjs",
+    "map:bake": "node --max-old-space-size=5000 tools/bake-map.mjs",
+    "vehicles": "node tools/make-vehicles.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@babylonjs/core": "^9.40.0",
+    "@babylonjs/loaders": "^9.40.0",
+    "@babylonjs/materials": "^9.40.0",
+    "@fontsource-variable/archivo": "^6.0.1",
+    "earcut": "^3.3.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@types/earcut": "^3.0.0",
+    "@types/node": "^26.6.12",
+    "clipper-lib": "^6.4.2",
+    "draco3dgltf": "^1.5.9",
+    "meshoptimizer": "^1.3.0",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "private": true,
+  "type": "module"
+}

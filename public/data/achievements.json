@@ -1,0 +1,14 @@
+[
+ {"id":"km1","name":"First Kilometer","desc":"Drive 1 km","km":1,"reward":50},
+ {"id":"km10","name":"10 Kilometers","desc":"Drive 10 km","km":10,"reward":150},
+ {"id":"km100","name":"100 Kilometers","desc":"Drive 100 km","km":100,"reward":1000},
+ {"id":"km1000","name":"1,000 Kilometers","desc":"Drive 1,000 km","km":1000,"reward":10000},
+ {"id":"km10000","name":"10,000 Kilometers","desc":"Drive 10,000 km","km":10000,"reward":100000},
+ {"id":"sports","name":"First Sports Car","desc":"Buy a sports car","cls":"Sports","reward":2500},
+ {"id":"super","name":"First Supercar","desc":"Buy a supercar","cls":"Supercar","reward":10000},
+ {"id":"electric","name":"Going Electric","desc":"Buy an electric car","cls":"Electric","reward":1500},
+ {"id":"three","name":"Three in the Garage","desc":"Own three cars","owned":3,"reward":1000},
+ {"id":"miami","name":"Miami Explorer","desc":"Drive to every marked place in Miami","places":7,"reward":2500},
+ {"id":"v200","name":"200 km/h","desc":"Reach 200 km/h","speed":200,"reward":500},
+ {"id":"clean20","name":"Clean Sheet","desc":"Drive 20 km without a collision","clean":20,"reward":800}
+]

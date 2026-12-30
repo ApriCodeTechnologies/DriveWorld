@@ -1,0 +1,63 @@
+{
+ "title": "Miami, Florida",
+ "bbox": [
+  25.7363,
+  -80.2244,
+  25.7902,
+  -80.1645
+ ],
+ "origin": [
+  25.767,
+  -80.193
+ ],
+ "spawn": {
+  "street": "Brickell Avenue",
+  "lat": 25.7645,
+  "lon": -80.1917
+ },
+ "places": [
+  {
+   "name": "Brickell Avenue",
+   "lat": 25.7622,
+   "lon": -80.1918
+  },
+  {
+   "name": "Downtown / Bayfront",
+   "lat": 25.7743,
+   "lon": -80.1873
+  },
+  {
+   "name": "MacArthur Causeway",
+   "lat": 25.7868,
+   "lon": -80.18
+  },
+  {
+   "name": "PortMiami",
+   "lat": 25.7766,
+   "lon": -80.175
+  },
+  {
+   "name": "Calle Ocho, Little Havana",
+   "lat": 25.7655,
+   "lon": -80.215
+  },
+  {
+   "name": "Rickenbacker Causeway",
+   "lat": 25.747,
+   "lon": -80.196
+  },
+  {
+   "name": "Coral Way",
+   "lat": 25.7505,
+   "lon": -80.214
+  }
+ ],
+ "pavedAreas": [
+  [
+   25.764,
+   -80.18,
+   25.7812,
+   -80.16
+  ]
+ ]
+}

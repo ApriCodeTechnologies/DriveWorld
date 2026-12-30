@@ -1,0 +1,3 @@
+import fs from 'node:fs'; import { Vehicle, FIXED_DT } from '../src/physics/vehicle.ts';
+const flat={sample:(_x:any,_z:any,_y:any,o:any)=>{o.h=0;o.nx=0;o.ny=1;o.nz=0;o.type=1;}};
+for(const th of [.1,.2,.3,.5,.6,.8,1])for(const s of JSON.parse(fs.readFileSync('public/data/vehicles.json','utf8'))){const c=new Vehicle(s); c.place(0,0,0,0); let i=0;for(;i<300*8;i++)c.step(FIXED_DT,{throttle:th,brake:0,steer:0,handbrake:0},flat); if(c.kmh<8+th*60||isNaN(c.kmh))console.log(th,s.id,'8s:',c.kmh.toFixed(1),'rpm',c.rpm.toFixed(0),'cl',c.clutch.toFixed(2),'thr',c.throttleOut.toFixed(2),'lock',(c as any).locked,'tc',(c as any).tcCut);}
